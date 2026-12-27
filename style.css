@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--on);font:700 
 :is([data-screen=home],[data-screen=end]) #ask{align-items:flex-start;text-align:start}:is([data-screen=home],[data-screen=end]) #act{font-size:56px}
 h1{margin:0;font-size:min(68px,14cqw);line-height:1.25;text-wrap:balance}.got{display:flex;align-items:center;gap:14px;margin:18px 0 0;font-size:min(32px,7cqw);color:var(--dim)}.got img{width:44px;image-rendering:pixelated}
 
-@media(min-aspect-ratio:1/1){[data-screen=home] #grown{position:absolute;left:40px;top:36px;z-index:1}[data-screen=home] #tip{position:absolute;left:114px;top:50px;z-index:1;padding:4px 12px;border-radius:12px;background:var(--night)}}
+@media(min-aspect-ratio:1/1){[data-screen=home] #grown{position:absolute;left:24px;top:20px;z-index:1}[data-screen=home] #tip{position:absolute;left:98px;top:34px;z-index:1;padding:4px 12px;border-radius:12px;background:var(--night)}}
 
 /* one question, always in the same place */
 [data-screen=play] #ask{background:var(--paper);color:var(--ink);border-radius:28px}

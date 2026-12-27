@@ -21,5 +21,5 @@ let s = { lv: 1, hist: [] }; for (let i = 0; i < 4; i++) s = T.adapt(s, true, 5)
 s = { lv: 2, hist: [] }; for (let i = 0; i < 9; i++) s = T.adapt(s, true, 2); A.equal(s.lv, 2, "never above the parent's cap");
 A.deepEqual(Object.keys(T.SKILLS).filter(k => !T.SKILLS[k].off), ["place", "jump", "add", "sub"]);
 for (let i = 0; i < 2000; i++) { const base = T.trip(["place", "jump", "add", "sub"]); A.equal(base.filter(k => T.SKILLS[k].group === "op").length, 3); A.equal(new Set(base).size, 4); const all = Object.keys(T.SKILLS), r = T.trip(all); A.equal(r.length, 6); A.equal(r.filter(k => T.SKILLS[k].group === "op").length, 2); r.forEach((k, j) => j && A.notEqual(k, r[j - 1])); A.deepEqual([...new Set(T.trip(["add"]))], ["add"]); }
-A.equal(T.le(23), "לְ־23"); A.equal(T.le(56), "לַ־56"); A.equal(T.le(30), "לִ־30");
+A.equal(T.le(23), "לְ־23"); A.equal(T.le(56), "לַ־56"); A.equal(T.le(30), "לִ־30"); A.equal(T.le(5), "לְ־5"); A.equal(T.le(3), "לְ־3"); A.equal(T.le(17), "לִ־17"); A.equal(T.le(15), "לַ־15");
 console.log("ok");

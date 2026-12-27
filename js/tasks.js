@@ -8,7 +8,7 @@
 
   /* ---------- Hebrew: the vowel of the prefix depends on the number's name ---------- */
   const lead = n => n === 100 ? 100 : n < 20 ? n : Math.floor(n / 10) * 10;
-  function le(n) { const k = lead(n); return ([2, 3, 8, 12, 13, 18, 19, 30, 80].includes(k) ? "לִ" : [5, 15, 50].includes(k) ? "לַ" : "לְ") + "־" + n; }
+  function le(n) { const k = lead(n); return ([2, 8, 12, 13, 17, 18, 19, 30, 80].includes(k) ? "לִ" : [15, 50].includes(k) ? "לַ" : "לְ") + "־" + n; }
 
   /* ---------- the skills, from the workbook chapter on the sequence of numbers, and adding and subtracting ---------- */
   // off: not in a trip until a parent turns it on (the questions in words are too hard for now).
