@@ -135,7 +135,7 @@ const Mine = (() => {
   let slow = 0, lastN = 0;
   function loop(now) {
     requestAnimationFrame(loop); const busy = now < hot || S.bits.length || S.n !== lastN || (S.to != null && S.to !== S.n) || S.riding; if (!mode || document.hidden || (!busy && now - seen < 48)) return;
-    const gap = now - seen; if (busy && gap < 400 && !asked) { slow = gap > 42 ? slow + 1 : Math.max(0, slow - .5); if (slow > 14) { slow = 0; if (opt.dpr > .6) opt.dpr = opt.dpr > 1 ? 1 : opt.dpr > .8 ? .75 : .55; else if (!last) last = "flat"; } }
+    const gap = now - seen; if (busy && gap < 1500 && !asked) { slow = gap > 42 ? slow + (gap > 110 ? 4 : 1) : Math.max(0, slow - .5); if (slow > 14) { slow = 0; if (opt.dpr > .6) opt.dpr = opt.dpr > 1 ? 1 : opt.dpr > .8 ? .75 : .55; else if (!last) last = "flat"; } }
     frame(now);
   }
   function frame(now) {
