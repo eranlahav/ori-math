@@ -93,7 +93,7 @@
     }
     if (skill === "place" && lv === 1) {             // on the first level four floors of the twelve are written, never the one he looks for or its neighbours
       t.show = []; const seen = k => k !== t.target && k % 5 === 0 || t.show.includes(k), all = [...Array(WINDOW)].map((_, i) => t.view + i);
-      while (all.filter(seen).length < 4) { const w = all.filter(k => !seen(k) && Math.abs(k - t.target) > 1); t.show.push(pick(w)); }
+      while (all.filter(seen).length < 4) { const w = all.filter(k => !seen(k) && Math.abs(k - t.target) > 1), far = w.filter(k => !seen(k - 1) && !seen(k + 1)); t.show.push(pick(far.length ? far : w)); }
     }
     return t;
   }

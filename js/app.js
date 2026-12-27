@@ -79,7 +79,7 @@ async function play(t) {
   $("#dots").replaceChildren(...trp.list.map((_, i) => node("i", i < trp.res.length ? "done" : i === trp.i ? "now" : "")));
 
   // the wall: a line for every floor, a number on some of them, and the pointer of the elevator
-  const known = {}, label = (k, cls = "") => { known[k]?.remove(); const e = node("span", `num ${k % 10 ? "" : "ten"} ${cls}`, k); e.style.setProperty("--k", k); wall.append(known[k] = e); };
+  const known = {}, label = (k, cls = "") => { known[k]?.remove(); const e = node("span", `num ${k % 10 ? "" : k === 100 ? "ten max" : "ten"} ${cls}`, k); e.style.setProperty("--k", k); wall.append(known[k] = e); };
   for (let k = 1; k <= 100; k++) { const e = node("i", k % 10 ? "tick" : "tick ten"); e.style.setProperty("--k", k); wall.append(e); if (Tasks.written(t, k)) label(k); }
   hand = node("i"); hand.id = "hand"; hand.style.setProperty("--k", Z.n); wall.append(hand); Mine.task();
 

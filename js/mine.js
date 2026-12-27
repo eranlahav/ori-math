@@ -4,7 +4,7 @@
 const Mine = (() => {
   "use strict";
   const { hash, fbm, M } = VOX, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, asked = +new URLSearchParams(location.search).get("q") || 0; // ?q=0.5 fixes the sharpness
-  const ROWS = 13.2, MID = 6.35, FIRST = -8;              // floors from top to bottom of the panel; its middle, counted from the lowest whole floor
+  const ROWS = 14.7, MID = 7.1, FIRST = -8;              // floors from top to bottom of the panel; its middle, counted from the lowest whole floor
   const nz = (s, x, y) => hash(x + s * 131, y + s * 57, s), pick = (p, r) => p[Math.min(p.length - 1, Math.floor(r * p.length))], rnd = (a, b) => a + Math.random() * (b - a);
   const rough = (p, s) => (x, y) => { const b = fbm(x / 5 + s, y / 4 + s * 2, 2); return y === 15 ? p[0] : pick(p, Math.min(.99, Math.max(0, b * 1.1 - .05 + (nz(s, x, y) - .5) * .22))); };
   // the whole palette of the world is here
@@ -108,7 +108,7 @@ const Mine = (() => {
     const c2 = cv.getContext("2d"); if (!c2) return; const { w, h } = opt; cv.width = w; cv.height = h; const box = (a, b, c, d, f) => { c2.fillStyle = f; c2.fillRect(a, b, c, d); };
     const paint = (list, X, Y, F, dz = 0) => [...list].sort((a, b) => b.p[1] - a.p[1]).forEach(b => { const col = typeof b.c === "string" ? b.c : "#6b5650"; box(X + (b.p[0] - b.s[0] / 2) * F, Y - (b.p[2] + dz + b.s[2] / 2) * F, b.s[0] * F, b.s[2] * F, col); });
     if (mode === "home") { const F = Math.min(h / 20.5, w / 20.2), X = w / 2 - 4.4 * F, Y = h / 2 - 2.8 * F; box(0, 0, w, h, "#3d3747"); box(0, Y, w, h, "#494650"); box(0, Y - F, w, F, "#526955"); box(X - 2 * F, Y - F, 4 * F, h, "#1f1c25"); paint(cage().concat(Figures.charlie([-.85, 1.1, 0], 0), Figures.ori([.6, 1, 0], 0, { happy: true })), X, Y - F, F, S.cageZ - 1); for (const n in S.lit) { const [x, z] = cell(+n); box(X + (x + .2) * F, Y - (z + .8) * F, .6 * F, .6 * F, S.lit[n] === 2 ? "#4FE6E6" : "#FFB04A"); } return; }
-    const F = floor(), X = w / 2, Y = y(0) + F / 2; box(0, 0, w, h, "#221C30"); for (let k = Math.floor(S.cam) - 3; k < S.cam + 18; k++) if (k <= 100) { const t = y(k) - F / 2; box(0, t, w, F + 1, k === 100 ? "#526955" : STONE[rock(k)][1]); box(X - 2 * F, t, 4 * F, F + 1, k % 10 ? "#1f1c25" : "#4a3a38"); if (gone[k]) box(X + 2 * F, t, F, F, "#17151d"); }
+    const F = floor(), X = w / 2, Y = y(0) + F / 2; box(0, 0, w, h, "#221C30"); for (let k = Math.floor(S.cam) - 3; k < S.cam + 19; k++) if (k <= 100) { const t = y(k) - F / 2; box(0, t, w, F + 1, k === 100 ? "#526955" : STONE[rock(k)][1]); box(X - 2 * F, t, 4 * F, F + 1, k % 10 ? "#1f1c25" : "#4a3a38"); if (gone[k]) box(X + 2 * F, t, F, F, "#17151d"); }
     paint(cage().concat(Figures.charlie([-.85, 1.25, 0], 0), Figures.ori([.6, .95, 0], 0, { happy: S.happy, armR: now - swing < 200 ? -90 : 0 })), X, Y, F, S.n); if (prizeAt) box(X + 2.25 * F, y(prizeAt.k) - F / 4, F / 2, F / 2, prizeAt.name === "diamond" ? "#4FE6E6" : "#FFB04A");
   }
   return { S, ROWS, start, home, open, play, task, dig, prize, wake, floor, y, get solid() { return !!v; } };

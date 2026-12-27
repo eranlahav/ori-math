@@ -3,8 +3,8 @@
 /* the digits, always the same height */
 @font-face{font-family:Digits;font-weight:500;src:url(fonts/rubik-latin-500-normal.woff2);unicode-range:U+002B,U+0030-0039,U+003D,U+003F,U+2212}
 @font-face{font-family:Digits;font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2);unicode-range:U+002B,U+0030-0039,U+003D,U+003F,U+2212}
-/* the reading app's own colours, corners and buttons */
-:root{color-scheme:dark;--night:#221C30;--surface:#322A45;--line:#4A4063;--on:#F4EAD6;--dim:#B9AFC8;--paper:#F3EAD7;--paper2:#E6D9BF;--ink:#2A2233;--amber:#F2A541;--ok:#6FA85A}
+/* the colours come from the shared look of all the games (ds/ori.css) when the page loads it; the values here are the same, for a page without it */
+:root{color-scheme:dark;--night:var(--o-ground,#221C30);--surface:var(--o-wood,#322A45);--line:var(--o-line,#4A4063);--on:var(--o-on-ground,#F4EAD6);--dim:var(--o-on-ground-soft,#B9AFC8);--paper:var(--o-parchment,#F3EAD7);--paper2:#E6D9BF;--ink:var(--o-ink,#2A2233);--amber:var(--o-now,#F2A541);--ok:var(--o-done,#6FA85A)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--night);color:var(--on);font:700 22px/1.4 Digits,Alef,"Noto Sans Hebrew",Arial,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 .kb{position:relative;border:0;padding:0 18px;color:#fff;font:inherit;display:flex;align-items:center;justify-content:center;border-radius:24px;cursor:pointer;touch-action:manipulation}
@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:var(--night);color:var(--on);font:700 
 
 /* one frame for every screen: words, the mine, one green button */
 #app{height:100%;padding:20px 24px 24px;display:grid;gap:18px 24px;grid-template:60px minmax(0,1fr) 121px/minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"top top" "ask world" "act world"}
-#top{grid-area:top;display:grid;grid-template-columns:60px 1fr 60px;align-items:center}#home{grid-row:1;grid-column:1}#grown{grid-row:1;grid-column:3}#tip{grid-row:1;grid-column:2;justify-self:end;padding-inline-end:14px;font-size:18px;color:var(--dim)}#act{grid-area:act;font-size:44px}#act:disabled{opacity:.45}
+#top{grid-area:top;display:grid;grid-template-columns:60px 1fr 60px;align-items:center}#home{grid-row:1;grid-column:1}#grown{grid-row:1;grid-column:3}#tip{grid-row:1;grid-column:2;justify-self:end;padding-inline-end:14px;font-size:18px;color:var(--dim)}#act{grid-area:act;font-size:44px}#act:disabled{background:var(--surface);box-shadow:inset 0 0 0 2px var(--line);color:var(--dim);transform:none}
 #dots{grid-row:1;grid-column:2;display:flex;gap:10px;justify-content:center}#dots i{width:22px;height:22px;border-radius:6px;background:var(--line)}#dots .done{background:var(--ok)}#dots .now{background:var(--amber)}
 #world{grid-area:world;position:relative;border-radius:28px;overflow:hidden;background:var(--night);touch-action:none}#world canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s}.dark #world canvas,.dark #wall{opacity:0}
 #ask{grid-area:ask;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0}
@@ -41,7 +41,7 @@ h1{margin:0;font-size:min(68px,14cqw);line-height:1.25;text-wrap:balance}.got{di
 /* the numbers on the wall; --F is the height of a floor */
 #wall{position:absolute;left:50%;top:0;pointer-events:none;transition:opacity .2s;will-change:transform}#wall>*{position:absolute;top:calc(var(--k)*-1*var(--F));transform:translateY(-50%)}
 .tick{right:calc(2*var(--F));width:calc(.4*var(--F));height:3px;background:var(--dim);opacity:.5}.tick.ten{width:calc(.66*var(--F));height:4px;background:var(--on);opacity:1}
-.num{right:calc(2.92*var(--F));font:500 calc(.72*var(--F))/1 Digits;color:var(--dim)}.num.ten{font-weight:800;font-size:calc(.86*var(--F));color:var(--on)}.num.new{color:var(--amber);animation:in .3s}.num.good{color:#8FD07A}@keyframes in{from{opacity:0}}
+.num{right:calc(2.92*var(--F));font:500 calc(.72*var(--F))/1 Digits;color:var(--dim)}.num.ten{font-weight:800;font-size:calc(.86*var(--F));color:var(--on)}.num.max{font-size:calc(.64*var(--F))}.num.new{color:var(--amber);animation:in .3s}.num.good{color:#8FD07A}@keyframes in{from{opacity:0}}
 #hand{right:calc(2*var(--F));width:calc(.84*var(--F));height:calc(.62*var(--F));background:var(--amber);clip-path:polygon(0 50%,44% 0,44% 32%,100% 32%,100% 68%,44% 68%,44% 100%)}
 
 /* big arrows on both sides of the elevator */
