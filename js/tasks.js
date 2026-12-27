@@ -14,7 +14,7 @@
   // off: not in a trip until a parent turns it on (the questions in words are too hard for now).
   // drag: Ori moves the elevator himself and digs. keys: he works out the floor and types it.
   const SKILLS = {
-    place: { name: "למצוא מספר על הישר", max: 4, input: "drag", group: "seq" },
+    place: { name: "למצוא מספר על הישר", max: 3, input: "drag", group: "seq" },
     near: { name: "קודם ועוקב", max: 3, input: "drag", group: "seq", off: true },
     seg: { name: "שייך לקטע", max: 2, input: "drag", group: "seq", off: true },
     jump: { name: "קפיצות שוות", max: 4, input: "keys", group: "seq" },
@@ -22,7 +22,7 @@
     sub: { name: "חיסור", max: 5, input: "keys", group: "op" },
   };
   const LEVELS = {
-    place: ["כמעט הכול כתוב", "כל מספר שני", "חמישיות ועשרות", "רק עשרות"],
+    place: ["חמישיות, עשרות ועוד מספר", "חמישיות ועשרות", "רק עשרות"],
     near: ["בתוך העשרת", "גם מעבר עשרת", "גם בשאלה הפוכה"],
     seg: ["בין שתי עשרות", "קטע שחוצה עשרת"],
     jump: ["של 10 ושל 1", "גם של 5", "גם אחורה", "אחורה, עם מספר חסר בדרך"],
@@ -59,47 +59,50 @@
     const t = { skill, lv, input: SKILLS[skill].input };
     const want = f => { const w = wanted.filter(f); return w.length && Math.random() < .75 ? pick(w) : null; };
     if (skill === "place") {
-      const ok = n => n >= 4 && n % 10 !== 0 && (lv < 3 || n % 5 !== 0);
+      const ok = n => n >= 4 && n % 10 !== 0 && (lv < 2 || n % 5 !== 0);
       let n = want(ok); while (n == null || !ok(n)) n = rnd(4, 99);
-      t.target = n; t.sign = String(n); t.icon = "diamond.svg"; t.ltr = true; t.say = `היהלום בקומה ${n}`; t.q = String(n);
+      t.target = n; t.sign = String(n); t.icon = "diamond.svg"; t.ltr = true; t.q = String(n);
     } else if (skill === "near") {
       const back = Math.random() < .5, cross = lv >= 2 && Math.random() < .6;
       // ref is the number on the sign, target is its neighbour
       let ref; do { ref = rnd(12, 98); } while (cross ? (back ? ref % 10 !== 0 : ref % 10 !== 9) : (ref % 10 === 0 || (back ? ref % 10 === 1 : ref % 10 === 9)));
       t.target = back ? ref - 1 : ref + 1;
       if (lv === 3 && Math.random() < .5) { // the workbook's reverse question: whose predecessor is 59?
-        t.sign = back ? `הַמִּסְפָּר שֶׁהָעוֹקֵב לוֹ הוּא ${ref}` : `הַמִּסְפָּר שֶׁהַקּוֹדֵם לוֹ הוּא ${ref}`; t.say = back ? `המספר שהעוקב לו הוא ${ref}` : `המספר שהקודם לו הוא ${ref}`;
-      } else { t.sign = back ? `הַמִּסְפָּר הַקּוֹדֵם ${le(ref)}` : `הַמִּסְפָּר הָעוֹקֵב ${le(ref)}`; t.say = back ? `המספר הקודם ל ${ref}` : `המספר העוקב ל ${ref}`; }
+        t.sign = back ? `הַמִּסְפָּר שֶׁהָעוֹקֵב לוֹ הוּא ${ref}` : `הַמִּסְפָּר שֶׁהַקּוֹדֵם לוֹ הוּא ${ref}`;
+      } else { t.sign = back ? `הַמִּסְפָּר הַקּוֹדֵם ${le(ref)}` : `הַמִּסְפָּר הָעוֹקֵב ${le(ref)}`; }
       t.ref = ref; t.q = (back ? "לפני " : "אחרי ") + ref;
     } else if (skill === "seg") {
       const lo = lv === 1 ? 10 * rnd(1, 8) : 10 * rnd(1, 8) + 5, hi = lo + 10;
-      t.lo = lo; t.hi = hi; t.target = lo + 5; t.sign = `קוֹמָה בֵּין ${lo} ${le(hi)}`; t.say = `קומה בין ${lo} ל ${hi}`; t.q = `בין ${lo} ל־${hi}`;
+      t.lo = lo; t.hi = hi; t.target = lo + 5; t.sign = `קוֹמָה בֵּין ${lo} ${le(hi)}`; t.q = `בין ${lo} ל־${hi}`;
     } else if (skill === "jump") {
       const size = lv === 1 ? pick([1, 10]) : lv === 2 ? pick([5, 5, 1, 10]) : pick([1, 5, 10]), dir = lv >= 3 && Math.random() < .7 ? -1 : 1, st = size * dir;
       let a; do { a = size === 1 ? rnd(4, 96) : size === 5 ? 5 * rnd(1, 19) : lv === 1 ? 10 * rnd(1, 9) : rnd(3, 97); } while (a + 3 * st < 1 || a + 3 * st > MAX || (size === 1 && Math.floor(a / 10) === Math.floor((a + 3 * st) / 10)));
       const seq = [0, 1, 2, 3].map(i => a + i * st), hole = lv === 4 ? pick([1, 2, 3]) : 3;
       t.seq = seq; t.hole = hole; t.step = st; t.target = seq[hole]; t.from = hole ? seq[hole - 1] : seq[1];
-      t.sign = seq.map((n, i) => i === hole ? "?" : n).join(" , "); t.ltr = true; t.say = "איזה מספר חסר?"; t.q = seq.map((n, i) => i === hole ? "?" : n).join(", ");
+      t.sign = seq.map((n, i) => i === hole ? "?" : n).join(" , "); t.ltr = true; t.q = seq.map((n, i) => i === hole ? "?" : n).join(", ");
       t.steps = [st];
     } else {
       const [a, b, c] = opNumbers(skill, lv), plus = skill === "add";
       t.from = a; t.by = plus ? b : -b; t.target = c; t.eq = `${a} ${plus ? "+" : "−"} ${b}`; t.q = t.eq;
-      t.sign = `${t.eq} = ?`; t.ltr = true; t.icon = plus ? "up" : "down"; t.say = plus ? `מקומה ${a} עולים ${b}` : `מקומה ${a} יורדים ${b}`;
+      t.sign = `${t.eq} = ?`; t.ltr = true; t.icon = plus ? "up" : "down";
       t.steps = steps(a, t.by);
     }
     if (t.input === "drag") {                        // the part of the mine on the screen, and where the elevator waits
       const mid = t.target, lo = Math.max(1, Math.min(MAX - WINDOW + 1, mid - rnd(skill === "seg" ? 6 : 2, skill === "seg" ? 6 : WINDOW - 3)));
       t.view = lo; let s; do { s = rnd(lo, lo + WINDOW - 1); } while (right(t, s) || Math.abs(s - t.target) < 2); t.from = s;
     }
-    if (skill === "place" && lv === 1) { t.hide = [t.target]; for (let i = 0; i < 20 && t.hide.length < 3; i++) { const h = t.view + rnd(1, WINDOW - 2); if (h % 10 && !t.hide.some(x => Math.abs(x - h) < 2)) t.hide.push(h); } }
+    if (skill === "place" && lv === 1) {             // on the first level four floors of the twelve are written, never the one he looks for or its neighbours
+      t.show = []; const seen = k => k !== t.target && k % 5 === 0 || t.show.includes(k), all = [...Array(WINDOW)].map((_, i) => t.view + i);
+      while (all.filter(seen).length < 4) { const w = all.filter(k => !seen(k) && Math.abs(k - t.target) > 1); t.show.push(pick(w)); }
+    }
     return t;
   }
-  // which numbers are written on the wall: all of them when he types the answer; when he looks for a floor, fewer as the level goes up. The tens always.
+  // which numbers are written on the wall: the tens always, fives until the hardest level, and what the question itself says. All the rest he works out.
   function written(t, k) {
     if (k % 10 === 0 || k === t.ref || (t.seq && t.seq.includes(k) && k !== t.target)) return true;
-    if (t.input === "keys") return true;                    // the answer is typed, so the numbers only help
-    if (t.skill === "place") return t.lv === 1 ? !t.hide.includes(k) : t.lv === 2 ? (k - t.target) % 2 !== 0 : t.lv === 3 && k % 5 === 0;
-    return k !== t.target && (t.lv === 1 && t.skill === "near" || k % 5 === 0);
+    if (t.input === "keys") return k === t.from || k % 5 === 0;
+    if (k === t.target) return false;
+    return t.show?.includes(k) || k % 5 === 0 && !(t.skill === "place" && t.lv === 3);
   }
   const right = (t, n) => t.skill === "seg" ? n > t.lo && n < t.hi : n === t.target;
 
