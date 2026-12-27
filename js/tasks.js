@@ -106,13 +106,18 @@
   }
   const right = (t, n) => t.skill === "seg" ? n > t.lo && n < t.hi : n === t.target;
 
+  // the written number that is nearest to the floor he looks for, among those on the screen; of two, the ten
+  function mark(t) {
+    const all = [...Array(WINDOW)].map((_, i) => t.view + i).filter(k => k !== t.target && written(t, k)), far = k => Math.abs(k - t.target);
+    return all.sort((a, b) => far(a) - far(b) || a % 10 - b % 10)[0];
+  }
   // one short hint, in lines, after the second miss
   function hint(t) {
     if (t.skill === "seg") return [`יוֹתֵר מִ־${t.lo}`, `פָּחוֹת מִ־${t.hi}`];
     if (t.skill === "jump") return [`${Math.abs(t.step)} בְּכָל קְפִיצָה`];
     if (t.steps) { const mid = t.from + t.steps[0]; return t.steps.length > 1 ? [`קֹדֶם עַד ${mid}`] : [`${Math.abs(t.steps[0])} ${t.steps[0] > 0 ? "לְמַעְלָה" : "לְמַטָּה"}`]; }
     if (t.skill === "near") return [t.target < t.ref ? "אֶחָד לְמַטָּה" : "אֶחָד לְמַעְלָה"];
-    const ten = Math.round(t.target / 10) * 10, d = t.target - ten; return [d > 0 ? `${d} מֵעַל ${ten}` : `${-d} מִתַּחַת ${le(ten)}`];
+    const m = mark(t), d = t.target - m; return [d > 0 ? `${d} מֵעַל ${m}` : `${-d} מִתַּחַת ${le(m)}`];
   }
 
   /* ---------- the level moves with him ---------- */
@@ -130,6 +135,6 @@
     const out = []; for (let i = 0; i < n; i++) { const from = seq.length && op.length ? (i % (seq.length > 2 ? 3 : 2) === (seq.length > 2 ? 2 : 1) ? op : seq) : on; const last = out.filter(k => from.includes(k)).slice(-Math.min(2, from.length - 1 || 1)), ch = from.filter(k => !last.includes(k)); out.push(pick(ch.length ? ch : from)); }
     return out;
   }
-  const api = { MAX, WINDOW, SKILLS, LEVELS, make, right, written, hint, adapt, trip, steps, le };
+  const api = { MAX, WINDOW, SKILLS, LEVELS, make, right, written, mark, hint, adapt, trip, steps, le };
   if (typeof module !== "undefined") module.exports = api; else root.Tasks = api;
 })(typeof window !== "undefined" ? window : globalThis);

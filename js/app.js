@@ -55,8 +55,8 @@ function next() {
 }
 // back up, where what he found begins to shine in the rock, one by one
 async function end() {
-  screen("end"); const me = run, here = () => me === run, now = { ...S.floors }, news = Object.keys(now).map(Number).filter(n => now[n] !== trp.lit0[n]).sort((a, b) => a - b), won = trp.res.filter(x => x === 2).length; S.trips++; save();
-  document.body.classList.add("dark"); words("חָזַרְנוּ לְמַעְלָה!", won ? `מָצָאתָ עוֹד ${count(won)}` : "כָּל הַקּוֹמוֹת מוּאָרוֹת", won > 0); button("עוֹד יְרִידָה", down); await sleep(210); if (!here()) return; Mine.home(trp.lit0); fade(false);
+  screen("end"); const me = run, here = () => me === run, now = { ...S.floors }, news = Object.keys(now).map(Number).filter(n => now[n] !== trp.lit0[n]).sort((a, b) => a - b), won = news.filter(n => now[n] === 2).length, lit = news.length; S.trips++; save();
+  document.body.classList.add("dark"); words("חָזַרְנוּ לְמַעְלָה!", won ? `מָצָאתָ עוֹד ${count(won)}` : lit ? `הֵאַרְתָּ ${lit === 1 ? "קוֹמָה אַחַת" : lit + " קוֹמוֹת"}` : "סִיַּמְנוּ אֶת הַיְרִידָה", won > 0); button("עוֹד יְרִידָה", down); await sleep(210); if (!here()) return; Mine.home(trp.lit0); fade(false);
   await sleep(400); for (const n of news) { if (!here()) return; Mine.open(n, now[n]); Sound.pop(); await sleep(320); }
 }
 
@@ -109,7 +109,7 @@ async function play(t) {
   async function explain() {
     const target = t.target;
     if (keys) { typed = box.textContent = ""; await ride(t.from, 500); if (!here()) return; let a = t.from; for (const s of t.steps) { const to = a + s; say(`${s > 0 ? "עוֹד" : "פָּחוֹת"} ${Math.abs(s)}`); await ride(to, 900); if (!here()) return; if (!known[to]) label(to, "new"); await sleep(1100); if (!here()) return; a = to; } }
-    else { const ten = Math.max(t.view, Math.min(t.view + V - 1, Math.round(target / 10) * 10)), d = Math.sign(target - ten); await ride(ten, 600); if (!here()) return; say(`מִתְחִילִים מִ־${ten}`); await sleep(900); for (let k = ten; here(); k += d) { if (k !== ten) { await ride(k, 260); if (!here()) return; if (!known[k]) label(k, "new"); await sleep(520); if (!here()) return; } if (k === target || d === 0) break; } }
+    else { const from = Tasks.mark(t), d = Math.sign(target - from); await ride(from, 600); if (!here()) return; say(`מַתְחִילִים כָּאן: ${from}`); await sleep(900); for (let k = from; here(); k += d) { if (k !== from) { await ride(k, 260); if (!here()) return; if (!known[k]) label(k, "new"); await sleep(520); if (!here()) return; } if (k === target) break; } }
     await Mine.dig(target, Sound.hit); if (here()) { Sound.crumble(); found(target, false); }
   }
   function found(k, first) {
@@ -142,7 +142,7 @@ function parents() {
 }
 { // a long press, so that Ori does not get there by accident
   const b = $("#grown"), tip = $("#tip"); let timer, hide, by = false; const stop = () => clearTimeout(timer);
-  b.addEventListener("pointerdown", () => { by = true; stop(); timer = setTimeout(() => { tip.hidden = true; parents(); }, 700); clearTimeout(hide); tip.hidden = false; hide = setTimeout(() => { tip.hidden = true; }, 1800); }); for (const n of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(n, stop);
+  b.addEventListener("pointerdown", () => { by = true; stop(); timer = setTimeout(() => { tip.hidden = true; parents(); }, 2000); clearTimeout(hide); tip.hidden = false; hide = setTimeout(() => { tip.hidden = true; }, 2600); }); for (const n of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(n, stop);
   b.addEventListener("click", () => { if (!by) parents(); by = false; }); b.addEventListener("contextmenu", e => e.preventDefault());
 }
 $("#parents").addEventListener("change", e => { const [a, k] = e.target.id.split("-"); if (e.target.id === "sound") S.sound = e.target.checked; else { const st = S.skills[k]; if (a === "on") st.on = e.target.checked; else { st[a] = +e.target.value; st.hist = []; if (st.lv > st.cap) { a === "lv" ? st.cap = st.lv : st.lv = st.cap; } $("#lv-" + k).value = st.lv; $("#cap-" + k).value = st.cap; } } save(); });

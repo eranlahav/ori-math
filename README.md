@@ -11,7 +11,7 @@ One frame for every screen: the words on the right, the mine on the left, one gr
   An amber pointer shows the floor. About a third of the floors have a number, fewer as the level goes up; every floor has a line, to count from.
 - **Equal jumps, adding, subtracting:** he types the answer and the elevator rides there. Tens and fives are written.
 - **Off for now:** before/after and "belongs to a segment", the questions in words. A parent can turn them on.
-- **A miss** shows the number of the floor he is really on. After two a short hint. After three the elevator shows the way: to the ten first, tens before ones.
+- **A miss** shows the number of the floor he is really on. After two a short hint. After three the elevator shows the way: from the nearest number he sees, or to the ten first and tens before ones.
 - A floor found on the first try gets a diamond, otherwise a torch. No computer voice.
 - **For parents** (a long press on the sliders button): which skills are on, the level now and the hardest one allowed, results, last mistakes, sounds.
 

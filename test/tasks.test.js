@@ -8,6 +8,7 @@ for (const k in T.SKILLS) for (let lv = 1; lv <= T.SKILLS[k].max; lv++) for (let
   else { A(t.from >= 1 && t.from <= 100 && t.from !== t.target, w); A.equal(t.steps.reduce((a, b) => a + b, t.from), t.target, w); }
   const shown = [...Array(100)].map((_, j) => j + 1).filter(n => T.written(t, n)); A([10, 50, 100].every(n => shown.includes(n)), "tens are always written " + w);
   if (k === "place") { A(!shown.includes(t.target), "the answer is written " + w); const n = [...Array(T.WINDOW)].filter((_, j) => shown.includes(t.view + j)).length; A(lv === 1 ? n === 4 : lv === 2 ? n >= 2 && n <= 3 : n >= 1 && n <= 2, w + n); }
+  if (t.input === "drag") { const m = T.mark(t); A(shown.includes(m) && m >= t.view && m < t.view + T.WINDOW && m !== t.target, "the way starts at a number he sees " + w); if (k === "place") A(T.hint(t).join(" ").includes(String(m)), "the hint names it " + w); }
   if (t.input === "keys") A(shown.includes(t.skill === "jump" ? t.seq[t.hole ? 0 : 1] : t.from), w);
   if (k === "seg") for (let n = t.lo + 1; n < t.hi; n++) A(n >= t.view && n <= t.view + T.WINDOW - 1, "segment off the screen " + w);
   if (k === "near") A.equal(Math.abs(t.ref - t.target), 1); if (k === "near" && lv === 1) A.equal(Math.floor(t.ref / 10), Math.floor(t.target / 10), w);
