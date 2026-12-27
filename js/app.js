@@ -138,7 +138,7 @@ function parents() {
     return `<div class="sk"><label class="sw"><input type="checkbox" id="on-${k}" ${st.on ? "checked" : ""}>${s.name}</label><label>עכשיו<select id="lv-${k}">${opts(st.lv)}</select></label><label>הכי קשה שמותר<select id="cap-${k}">${opts(st.cap)}</select></label>
       <p>${L.length ? `${L.length === 1 ? "משימה אחת" : L.length + " משימות"}, ${Math.round(100 * ok / L.length)}% בניסיון ראשון` : "עוד לא שיחק בזה"}</p></div>`; }).join("");
   const bad = S.log.filter(x => x.v.length > 1).slice(-12).reverse(); $("#bad").innerHTML = bad.length ? bad.map(x => `<li><bdi>${x.q}</bdi><span>חפר ב־<bdi>${x.v.slice(0, x.a == null || x.v[x.v.length - 1] === x.a ? -1 : undefined).join(", ")}</bdi></span></li>`).join("") : "<li>עוד אין טעויות.</li>";
-  $("#kept").textContent = window.ORI_HOME ? "הרישום נשמר גם בחשבון שלך. מתי נשמר לאחרונה כתוב בפינת ההורים במסך הבית." : "הכול נשמר רק במכשיר הזה."; $("#sound").checked = S.sound; $("#full").hidden = !document.documentElement.requestFullscreen; $("#reset").textContent = "איפוס המכרה"; delete $("#reset").dataset.sure; box.showModal();
+  $("#kept").textContent = window.ORI_HOME ? "הרישום נשמר במכשיר, וכשאפשר גם בחשבון שלך. איפה ומתי נשמר לאחרונה כתוב בפינת ההורים במסך הבית." : "הכול נשמר רק במכשיר הזה."; $("#sound").checked = S.sound; $("#full").hidden = !document.documentElement.requestFullscreen; $("#reset").hidden = !!window.ORI_HOME; $("#reset").textContent = "איפוס המכרה"; delete $("#reset").dataset.sure; box.showModal();
 }
 { // a long press, so that Ori does not get there by accident
   const b = $("#grown"), tip = $("#tip"); let timer, hide, by = false; const stop = () => clearTimeout(timer);
