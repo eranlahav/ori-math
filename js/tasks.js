@@ -11,17 +11,18 @@
   function le(n) { const k = lead(n); return ([2, 3, 8, 12, 13, 18, 19, 30, 80].includes(k) ? "לִ" : [5, 15, 50].includes(k) ? "לַ" : "לְ") + "־" + n; }
 
   /* ---------- the skills, from the workbook chapter on the sequence of numbers, and adding and subtracting ---------- */
+  // off: not in a trip until a parent turns it on (the questions in words are too hard for now).
   // drag: Ori moves the elevator himself and digs. keys: he works out the floor and types it.
   const SKILLS = {
-    place: { name: "למצוא מספר על הישר", max: 2, input: "drag", group: "seq" },
-    near: { name: "קודם ועוקב", max: 3, input: "drag", group: "seq" },
-    seg: { name: "שייך לקטע", max: 2, input: "drag", group: "seq" },
+    place: { name: "למצוא מספר על הישר", max: 4, input: "drag", group: "seq" },
+    near: { name: "קודם ועוקב", max: 3, input: "drag", group: "seq", off: true },
+    seg: { name: "שייך לקטע", max: 2, input: "drag", group: "seq", off: true },
     jump: { name: "קפיצות שוות", max: 4, input: "keys", group: "seq" },
     add: { name: "חיבור", max: 5, input: "keys", group: "op" },
     sub: { name: "חיסור", max: 5, input: "keys", group: "op" },
   };
   const LEVELS = {
-    place: ["קרוב לעשרת", "בכל מקום"],
+    place: ["כמעט הכול כתוב", "כל מספר שני", "חמישיות ועשרות", "רק עשרות"],
     near: ["בתוך העשרת", "גם מעבר עשרת", "גם בשאלה הפוכה"],
     seg: ["בין שתי עשרות", "קטע שחוצה עשרת"],
     jump: ["של 10 ושל 1", "גם של 5", "גם אחורה", "אחורה, עם מספר חסר בדרך"],
@@ -58,9 +59,9 @@
     const t = { skill, lv, input: SKILLS[skill].input };
     const want = f => { const w = wanted.filter(f); return w.length && Math.random() < .75 ? pick(w) : null; };
     if (skill === "place") {
-      const ok = n => n >= 4 && n % 10 !== 0 && (lv > 1 || [1, 2, 3, 7, 8, 9].includes(n % 10));
+      const ok = n => n >= 4 && n % 10 !== 0 && (lv < 3 || n % 5 !== 0);
       let n = want(ok); while (n == null || !ok(n)) n = rnd(4, 99);
-      t.target = n; t.sign = `הַיַּהֲלוֹם בְּקוֹמָה ${n}`; t.say = `היהלום בקומה ${n}`; t.q = String(n);
+      t.target = n; t.sign = String(n); t.icon = "diamond.svg"; t.ltr = true; t.say = `היהלום בקומה ${n}`; t.q = String(n);
     } else if (skill === "near") {
       const back = Math.random() < .5, cross = lv >= 2 && Math.random() < .6;
       // ref is the number on the sign, target is its neighbour
@@ -83,14 +84,22 @@
     } else {
       const [a, b, c] = opNumbers(skill, lv), plus = skill === "add";
       t.from = a; t.by = plus ? b : -b; t.target = c; t.eq = `${a} ${plus ? "+" : "−"} ${b}`; t.q = t.eq;
-      t.sign = plus ? `מִקּוֹמָה ${a} עוֹלִים ${b}` : `מִקּוֹמָה ${a} יוֹרְדִים ${b}`; t.say = plus ? `מקומה ${a} עולים ${b}` : `מקומה ${a} יורדים ${b}`;
+      t.sign = `${t.eq} = ?`; t.ltr = true; t.icon = plus ? "up" : "down"; t.say = plus ? `מקומה ${a} עולים ${b}` : `מקומה ${a} יורדים ${b}`;
       t.steps = steps(a, t.by);
     }
     if (t.input === "drag") {                        // the part of the mine on the screen, and where the elevator waits
       const mid = t.target, lo = Math.max(1, Math.min(MAX - WINDOW + 1, mid - rnd(skill === "seg" ? 6 : 2, skill === "seg" ? 6 : WINDOW - 3)));
       t.view = lo; let s; do { s = rnd(lo, lo + WINDOW - 1); } while (right(t, s) || Math.abs(s - t.target) < 2); t.from = s;
     }
+    if (skill === "place" && lv === 1) { t.hide = [t.target]; for (let i = 0; i < 20 && t.hide.length < 3; i++) { const h = t.view + rnd(1, WINDOW - 2); if (h % 10 && !t.hide.some(x => Math.abs(x - h) < 2)) t.hide.push(h); } }
     return t;
+  }
+  // which numbers are written on the wall: all of them when he types the answer; when he looks for a floor, fewer as the level goes up. The tens always.
+  function written(t, k) {
+    if (k % 10 === 0 || k === t.ref || (t.seq && t.seq.includes(k) && k !== t.target)) return true;
+    if (t.input === "keys") return true;                    // the answer is typed, so the numbers only help
+    if (t.skill === "place") return t.lv === 1 ? !t.hide.includes(k) : t.lv === 2 ? (k - t.target) % 2 !== 0 : t.lv === 3 && k % 5 === 0;
+    return k !== t.target && (t.lv === 1 && t.skill === "near" || k % 5 === 0);
   }
   const right = (t, n) => t.skill === "seg" ? n > t.lo && n < t.hi : n === t.target;
 
@@ -112,12 +121,12 @@
     return { lv: Math.min(st.lv, cap), hist };
   }
 
-  // six tasks: about two of adding and subtracting when both kinds are on, and never the same skill twice in a row when there is a choice
+  // six tasks: half of them adding and subtracting (a third when more than two sequence skills are on), and never the same skill twice in a row when there is a choice
   function trip(on, n = 6) {
     const seq = on.filter(k => SKILLS[k].group === "seq"), op = on.filter(k => SKILLS[k].group === "op");
-    const out = []; for (let i = 0; i < n; i++) { const from = seq.length && op.length ? (i % 3 === 2 ? op : seq) : on; const ch = from.filter(k => k !== out[i - 1] && (from.length < 3 || k !== out[i - 2])); out.push(pick(ch.length ? ch : from)); }
+    const out = []; for (let i = 0; i < n; i++) { const from = seq.length && op.length ? (i % (seq.length > 2 ? 3 : 2) === (seq.length > 2 ? 2 : 1) ? op : seq) : on; const last = out.filter(k => from.includes(k)).slice(-Math.min(2, from.length - 1 || 1)), ch = from.filter(k => !last.includes(k)); out.push(pick(ch.length ? ch : from)); }
     return out;
   }
-  const api = { MAX, WINDOW, SKILLS, LEVELS, make, right, hint, adapt, trip, steps, le };
+  const api = { MAX, WINDOW, SKILLS, LEVELS, make, right, written, hint, adapt, trip, steps, le };
   if (typeof module !== "undefined") module.exports = api; else root.Tasks = api;
 })(typeof window !== "undefined" ? window : globalThis);

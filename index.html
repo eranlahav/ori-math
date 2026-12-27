@@ -16,8 +16,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#1B1628;color:#F3EAD7;font:500 17px/1.5 Rubik,"Noto Sans Hebrew",Arial,sans-serif;overflow:hidden}
-#stage{position:fixed;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-family:Rubik,"Noto Sans Hebrew",Arial,sans-serif}
+#world{position:fixed;inset:0;width:100%;height:100%}#fade{position:fixed;inset:0;background:#0B0812;opacity:0;pointer-events:none;transition:opacity .24s}#fade.on{opacity:1}
+#stage{position:fixed;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none;font-family:Rubik,"Noto Sans Hebrew",Arial,sans-serif}
 .btn{cursor:pointer}.busy .btn{opacity:.45}.busy .btn[aria-label="הַבַּיְתָה"],.busy .spk{opacity:1}.btn:active{transform:translateY(5px)}.grab{cursor:grab}.spk{display:none}.voice .spk{display:block}
+.go{animation:go 1.6s ease-in-out infinite;transform-origin:910px 183px}@keyframes go{50%{transform:scale(1.045)}}.next{filter:brightness(0);opacity:.55}.nudge{animation:nudge 1s ease-in-out infinite;pointer-events:none}@keyframes nudge{50%{opacity:.35}}.lit{paint-order:stroke;stroke:#fff;stroke-width:5px}
+.tell{animation:tell .22s ease-out}@keyframes tell{from{opacity:0}}@media(prefers-reduced-motion:reduce){.go,.nudge,.tell{animation:none}}
 :focus{outline:none}:focus-visible{outline:4px solid #F2A541;outline-offset:3px}
 dialog{border:0;border-radius:18px;background:#322A45;color:inherit;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:22px}dialog::backdrop{background:#000a}
 h2,h3{margin:0 0 10px;line-height:1.2}h3{margin-top:22px}
@@ -30,17 +33,25 @@ ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(
 </style>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <svg id="stage" viewBox="0 0 1200 800" role="application" aria-label="המעלית של אורי"></svg>
+<div id="fade" class="on"></div>
 <dialog id="parents" aria-labelledby="ph">
   <h2 id="ph">להורים</h2>
   <p style="margin:0 0 14px">הרמה עולה לבד אחרי כמה הצלחות בניסיון ראשון, ויורדת אחרי כמה טעויות. אפשר לקבוע מאיפה להתחיל, ועד לאן מותר לעלות.</p>
   <div id="skills"></div>
   <h3>איפה טעה לאחרונה</h3><ul id="bad"></ul>
-  <h3>קול</h3><label class="sw"><input type="checkbox" id="voice">לקרוא את השלט ואת המספרים בקול</label>
+  <h3>קול וצלילים</h3><label class="sw"><input type="checkbox" id="sound">צלילי כרייה ומעלית</label>
+  <label class="sw"><input type="checkbox" id="voice">לקרוא את השלט ואת המספרים בקול</label>
   <p id="noVoice" hidden style="margin:4px 0 0">במכשיר הזה אין קול בעברית, אז המשחק שקט.</p>
   <div class="row"><button id="close">חזרה למכרה</button><button id="reset">איפוס המכרה</button></div>
   <p style="font-size:14px;opacity:.8;margin:14px 0 0">הכול נשמר רק במכשיר הזה.</p>
 </dialog>
+<script src="js/vox.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/mine.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/tasks.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/app.js"></script>

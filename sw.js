@@ -1,13 +1,12 @@
 // Works with no internet after the first visit: everything is stored at install.
 // Network first, so updates show up right away. Change CACHE when the file list changes.
-const CACHE = "ori-math-lift-v1";
+const CACHE = "ori-math-lift-v2";
 const FILES = [
   "./",
   "fonts/rubik-hebrew-500-normal.woff2",
   "fonts/rubik-hebrew-800-normal.woff2",
   "fonts/rubik-latin-500-normal.woff2",
   "fonts/rubik-latin-800-normal.woff2",
-  "img/bg-mine.webp",
   "img/boat.svg",
   "img/bone.svg",
   "img/bow.svg",
@@ -27,13 +26,16 @@ const FILES = [
   "img/log.svg",
   "img/map.svg",
   "img/netherite.svg",
-  "img/ori.webp",
-  "img/oripick.webp",
   "img/potion.svg",
   "img/shield.svg",
   "img/sword.svg",
   "img/torch.svg",
   "js/app.js",
+  "js/figures.js",
+  "js/icons.js",
+  "js/mine.js",
+  "js/sound.js",
+  "js/vox.js",
   "js/draw.js",
   "js/tasks.js",
   "manifest.webmanifest",
